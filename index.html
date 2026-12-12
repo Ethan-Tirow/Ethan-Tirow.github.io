@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agujeros negros interactivos: aprende cómo funcionan</title>
+<meta name="description" content="Aprende sobre agujeros negros de forma interactiva: simulación de lente gravitacional, calculadora del radio de Schwarzschild, horizonte de sucesos, espaguetización y un cuestionario.">
+<link rel="canonical" href="https://ethan-tirow.github.io/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="es_ES">
+<meta property="og:title" content="Agujeros negros interactivos">
+<meta property="og:description" content="Aprende sobre agujeros negros de forma interactiva: simulación de lente gravitacional, calculadora del radio de Schwarzschild, horizonte de sucesos, espaguetización y un cuestionario.">
+<meta property="og:url" content="https://ethan-tirow.github.io/">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%23ff6a3d'/%3E%3Ccircle cx='16' cy='16' r='9' fill='%2306060a'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#06060a;--panel:#101018;--line:#262634;--ink:#f1ece6;--mute:#aaa4a0;--flame:#ff6a3d;--glow:#ffd2a6;--sky:#8fb8ff}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Unbounded,Inter,sans-serif;line-height:1.05;margin:0 0 .5em;font-weight:700}
+h1{font-size:clamp(34px,5.2vw,54px)}
+h2{font-size:clamp(28px,3.8vw,44px)}
+h3{font-size:19px;font-weight:500;line-height:1.25}
+p{margin:0 0 1em;max-width:66ch}
+a{color:var(--glow)}
+.band{padding-block:clamp(36px,5vw,72px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.alt{background:var(--panel);border-block:1px solid var(--line)}
+.lead{font-size:18px;color:var(--mute)}
+.small{font-size:14px;color:var(--mute)}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:clamp(20px,4vw,56px);align-items:center}
+@media(max-width:860px){.grid2{grid-template-columns:minmax(0,1fr)}}
+nav{position:sticky;top:0;z-index:5;background:rgba(6,6,10,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+nav .scroll{display:flex;gap:6px;max-width:1240px;margin:0 auto;padding:10px max(5vw,16px);white-space:nowrap}
+nav a{flex:none;color:var(--ink);text-decoration:none;padding:8px 12px;border-radius:999px;font-size:14px}
+nav a:hover,nav a:focus-visible{background:#1d1d29}
+nav a.home{font-family:Unbounded,sans-serif;color:var(--flame)}
+.scroll{overflow-x:auto}
+/* hero */
+.hero{position:relative;padding:0;background:#000}
+.hero canvas{display:block;width:100%;height:clamp(380px,62vh,640px);cursor:grab;touch-action:none}
+.hero canvas:active{cursor:grabbing}
+.hcap{position:absolute;left:max(5vw,16px);top:clamp(20px,4vw,48px);max-width:min(520px,80%);pointer-events:none}
+.hcap p{color:#d9d2cc;text-shadow:0 1px 8px #000}
+.hctl{position:absolute;left:max(5vw,16px);right:max(5vw,16px);bottom:16px;display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;background:rgba(10,10,16,.78);border:1px solid var(--line);border-radius:14px;padding:10px 16px;max-width:640px}
+.hctl .small{flex-basis:100%;margin:0}
+/* controls */
+label{font-size:15px}
+input[type=range]{width:100%;accent-color:var(--flame);height:44px;font-size:16px}
+input[type=number],select{font:16px Inter,sans-serif;background:#0a0a10;color:var(--ink);border:1px solid #3a3a4c;border-radius:10px;padding:10px 12px;min-height:44px}
+button{font:600 15px Inter,sans-serif;min-height:44px;padding:10px 16px;border-radius:999px;border:1px solid #3a3a4c;background:#15151f;color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--flame)}
+button[aria-pressed=true]{background:var(--flame);border-color:var(--flame);color:#1a0800}
+:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.ctl{display:grid;gap:4px;margin:12px 0}
+.ctl span{display:flex;justify-content:space-between;gap:12px}
+.ctl b{color:var(--glow);font-variant-numeric:tabular-nums}
+.stage{background:#000;border:1px solid var(--line);border-radius:18px;overflow:hidden}
+.stage svg,.stage canvas{display:block;width:100%}
+/* figures */
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin:20px 0}
+.fig{border-top:2px solid #2e2e3e;padding-top:10px}
+.fig strong{display:block;font:700 clamp(24px,3vw,34px)/1.1 Unbounded,sans-serif;color:var(--glow)}
+.fig span{color:var(--mute);font-size:14px}
+.fig.hot{border-color:var(--flame)}
+.fig.hot strong{color:var(--flame)}
+.calc{background:#0a0a10;border:1px solid var(--line);border-radius:18px;padding:clamp(16px,3vw,28px)}
+.big{font:700 clamp(30px,4.5vw,48px)/1.1 Unbounded,sans-serif;color:var(--flame);margin:8px 0;overflow-wrap:anywhere}
+/* bars */
+.bars{display:grid;gap:10px;margin-top:14px}
+.bar{display:grid;grid-template-columns:8.5em minmax(0,1fr) 5.5em;gap:10px;align-items:center;font-size:14px}
+.bar i{display:block;height:14px;border-radius:7px;background:var(--glow);transition:width .3s}
+.bar i.f{background:var(--flame)}
+.bar em{font-style:normal;text-align:end;font-variant-numeric:tabular-nums}
+/* steps */
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:18px}
+@media(max-width:640px){.steps{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.step{border:1px solid var(--line);border-radius:14px;padding:12px;background:#0a0a10;transition:.3s}
+.step b{display:block;font-size:15px}
+.step span{font-size:14px;color:var(--mute)}
+.step.on{border-color:var(--flame);background:#1e0f0b}
+.verdict{font:500 20px/1.3 Unbounded,sans-serif;color:var(--flame);margin:10px 0}
+/* quiz */
+.q{border-top:1px solid var(--line);padding:18px 0}
+.q p{font-weight:600}
+.q .fb{font-weight:400;color:var(--mute);margin-top:10px;min-height:1.6em}
+.q button.ok{background:#16351f;border-color:#3fa35b}
+.q button.no{background:#3a1410;border-color:var(--flame)}
+footer{color:var(--mute);font-size:14px}
+footer ul{padding-left:1.2em}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+</style>
+</head>
+<body>
+
+<nav aria-label="Secciones"><div class="scroll">
+<a class="home" href="#inicio">Agujeros negros</a>
+<a href="#que-es">Qué es</a>
+<a href="#horizonte">Horizonte de sucesos</a>
+<a href="#formacion">Cómo se forman</a>
+<a href="#espaguetizacion">Espaguetización</a>
+<a href="#lentes">Lentes gravitacionales</a>
+<a href="#quiz">Pon a prueba lo aprendido</a>
+</div></nav>
+
+<header class="hero" id="inicio">
+<canvas id="hero" aria-label="Simulación de un agujero negro con disco de acreción que deforma la luz de las estrellas del fondo. Arrástralo para moverlo."></canvas>
+<div class="hcap">
+<h1>Agujeros negros</h1>
+<p>Un lugar donde la gravedad es tan fuerte que ni la luz puede escapar. Arrastra el agujero negro y mira cómo dobla la luz de las estrellas que hay detrás.</p>
+</div>
+<div class="hctl">
+<label class="ctl" style="flex:1 1 220px;margin:0"><span>Tamaño del agujero negro <b id="hmv">1×</b></span><input id="hm" type="range" min="0.5" max="2" step="0.05" value="1"></label>
+<button id="hd" aria-pressed="true">Disco de acreción</button>
+<p class="small">El anillo brillante es gas a millones de grados girando a gran velocidad. Brilla más por un lado porque ese lado viene hacia nosotros.</p>
+</div>
+</header>
+
+<section class="band" id="que-es"><div class="wrap grid2">
+<div>
+<h2>Qué es un agujero negro</h2>
+<p class="lead">Es materia comprimida en un espacio tan pequeño que su gravedad atrapa todo lo que se acerca demasiado, incluso la luz.</p>
+<p>Cualquier cosa podría convertirse en un agujero negro si se comprimiera lo suficiente. El tamaño límite se llama <strong>radio de Schwarzschild</strong>, por Karl Schwarzschild, que lo calculó en 1916 a partir de la relatividad general de Einstein. Depende solo de la masa: cada vez que duplicas la masa, el radio se duplica.</p>
+<p>No es un agujero en el espacio ni una aspiradora cósmica. Si el Sol se convirtiera en un agujero negro de su misma masa, la Tierra seguiría en la misma órbita. Solo cambiaría todo si te acercaras mucho.</p>
+<div class="figs">
+<div class="fig hot"><strong>2019</strong><span>primera imagen de un agujero negro, M87*, por el Event Horizon Telescope</span></div>
+<div class="fig"><strong>4 millones</strong><span>de soles pesa Sagitario A*, en el centro de nuestra galaxia (aprox.)</span></div>
+<div class="fig"><strong>2015</strong><span>LIGO detecta por primera vez las ondas de dos agujeros negros chocando</span></div>
+</div>
+</div>
+<div class="calc">
+<h3>Comprime cualquier cosa hasta volverla un agujero negro</h3>
+<div class="row" id="presets" role="group" aria-label="Objetos de ejemplo"></div>
+<label class="ctl"><span>Masa en kilogramos</span><input id="mass" type="number" min="1" step="any" value="5.97e24"></label>
+<p class="small" style="margin:0">Tendría que caber en una esfera de radio:</p>
+<div class="big" id="rs">8,87 mm</div>
+<p class="small" id="rsn">La Tierra entera, apretada hasta el tamaño de una canica.</p>
+</div>
+</div></section>
+
+<section class="band alt" id="horizonte"><div class="wrap grid2">
+<div>
+<h2>El horizonte de sucesos</h2>
+<p class="lead">Es la frontera sin retorno. No es una superficie sólida: es el punto a partir del cual escapar requeriría ir más rápido que la luz.</p>
+<p>Acerca a la astronauta con el control. Cerca del agujero negro el tiempo pasa más despacio para ella que para alguien lejos, y la luz que nos envía se estira hacia el rojo. Al llegar al horizonte, desde fuera parecería quedarse congelada y desvanecerse.</p>
+<label class="ctl"><span>Distancia al centro <b id="dv">6 radios</b></span><input id="d" type="range" min="1.02" max="12" step="0.01" value="6"></label>
+<div class="figs" style="margin-top:4px">
+<div class="fig hot"><strong id="dil">1,10 h</strong><span>pasan lejos por cada hora de la astronauta</span></div>
+<div class="fig"><strong id="esc">41 %</strong><span>de la velocidad de la luz para escapar desde ahí</span></div>
+</div>
+<p class="small" id="zone"></p>
+</div>
+<div class="stage"><svg id="hz" viewBox="0 0 560 300" role="img" aria-label="Diagrama de zonas alrededor de un agujero negro con una astronauta que se puede acercar"></svg></div>
+</div></section>
+
+<section class="band" id="formacion"><div class="wrap">
+<h2>Cómo se forma un agujero negro estelar</h2>
+<div class="grid2" style="align-items:start">
+<div>
+<p class="lead">Las estrellas viven en equilibrio: la gravedad las aprieta hacia dentro y la fusión nuclear empuja hacia fuera. Cuando se acaba el combustible, gana la gravedad.</p>
+<p>El final depende de la masa con la que nació la estrella. Mueve el control para elegir una estrella y sigue su vida.</p>
+<label class="ctl"><span>Masa al nacer <b id="smv">25 soles</b></span><input id="sm" type="range" min="0.5" max="60" step="0.5" value="25"></label>
+<div class="verdict" id="fate"></div>
+<p id="fated"></p>
+</div>
+<div class="stage" style="display:grid;place-items:center;min-height:240px"><svg id="star" viewBox="0 0 300 240" role="img" aria-label="Estrella elegida dibujada a escala aproximada"></svg></div>
+</div>
+<div class="steps" id="steps"></div>
+<p class="small" style="margin-top:12px">Los límites de masa son aproximados: dependen de la composición de la estrella, de si gira y de si tiene compañera. Los agujeros negros supermasivos, como los de los centros de las galaxias, crecieron por otros caminos que aún se investigan.</p>
+</div></section>
+
+<section class="band alt" id="espaguetizacion"><div class="wrap grid2">
+<div>
+<h2>Espaguetización</h2>
+<p class="lead">Si caes con los pies por delante, tus pies sienten mucha más gravedad que tu cabeza. Esa diferencia te estira a lo largo y te aprieta a lo ancho, como un fideo.</p>
+<p>Lo sorprendente: cuanto <em>más grande</em> es el agujero negro, más suave es en su horizonte. Elige uno y acércate.</p>
+<div class="row" id="bh" role="group" aria-label="Elige un agujero negro"></div>
+<label class="ctl"><span>Distancia al centro <b id="sdv">3 radios</b></span><input id="sd" type="range" min="1" max="30" step="0.1" value="3"></label>
+<div class="big" id="tid">—</div>
+<p class="small" style="margin-top:-6px">de diferencia de gravedad entre tu cabeza y tus pies (1 g es lo que sientes de pie en la Tierra)</p>
+<div class="verdict" id="sv"></div>
+<p id="sn"></p>
+</div>
+<div class="stage" style="display:grid;place-items:center"><svg id="body" viewBox="0 0 300 360" role="img" aria-label="Persona que se estira según la fuerza de marea"></svg></div>
+</div></section>
+
+<section class="band" id="lentes"><div class="wrap grid2">
+<div>
+<h2>Lentes gravitacionales</h2>
+<p class="lead">La masa curva el espacio, y la luz sigue esa curva. Un objeto muy masivo actúa como una lupa gigante que deforma lo que hay detrás.</p>
+<p>Arrastra la lente (el círculo punteado) sobre la galaxia lejana. Si quedan perfectamente alineadas, la galaxia se convierte en un <strong>anillo de Einstein</strong>. Si no, verás arcos y copias dobles.</p>
+<label class="ctl"><span>Masa de la lente <b id="lmv">media</b></span><input id="lm" type="range" min="0.4" max="1.6" step="0.05" value="1"></label>
+<p class="small" id="lst"></p>
+<p>Los astrónomos usan este efecto para pesar cúmulos de galaxias, encontrar materia oscura y ver galaxias tan lejanas que de otra forma serían invisibles. En 1919, Eddington midió cómo el Sol desviaba la luz de las estrellas durante un eclipse y confirmó la teoría de Einstein.</p>
+</div>
+<div class="stage"><canvas id="lens" style="aspect-ratio:4/3;touch-action:none;cursor:grab" aria-label="Simulación de lente gravitacional: arrastra la lente sobre la galaxia"></canvas></div>
+</div></section>
+
+<section class="band alt" id="quiz"><div class="wrap">
+<h2>Pon a prueba lo aprendido</h2>
+<p class="lead" id="score">Cinco preguntas. Toca una respuesta.</p>
+<div id="qs"></div>
+</div></section>
+
+<footer class="band"><div class="wrap">
+<p>Fuentes para seguir aprendiendo:</p>
+<ul>
+<li><a href="https://science.nasa.gov/universe/black-holes/">NASA: agujeros negros</a></li>
+<li><a href="https://eventhorizontelescope.org/">Event Horizon Telescope</a></li>
+<li><a href="https://www.ligo.caltech.edu/">LIGO, ondas gravitacionales</a></li>
+<li><a href="https://www.esa.int/Science_Exploration/Space_Science">ESA, ciencia espacial</a></li>
+</ul>
+<p>Las simulaciones son ilustrativas: simplifican la física real para que se pueda ver y tocar.</p>
+</div></footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const fmt=(n,d=2)=>n.toLocaleString('es-ES',{maximumFractionDigits:d,minimumFractionDigits:0});
+const G=6.674e-11,C=2.998e8,MSUN=1.989e30;
+
+/* ---------- textures ---------- */
+function rnd(s){return()=>{s=(s*16807)%2147483647;return s/2147483647}}
+function makeSky(w,h){
+  const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');const r=rnd(7);
+  x.fillStyle='#04050a';x.fillRect(0,0,w,h);
+  const cols=['#1b2c5e','#3a1630','#0f3a4a','#4a2416','#22225a'];
+  for(let i=0;i<26;i++){const px=r()*w,py=r()*h,rad=60+r()*220;const g=x.createRadialGradient(px,py,0,px,py,rad);g.addColorStop(0,cols[i%5]+'aa');g.addColorStop(1,cols[i%5]+'00');x.fillStyle=g;x.fillRect(0,0,w,h)}
+  for(let i=0;i<2600;i++){const b=r();const s=b>.985?1.8:b>.9?1.1:.6;const t=r();x.fillStyle=t<.2?'#ffd9b8':t<.4?'#bcd4ff':'#ffffff';x.globalAlpha=.35+b*.65;x.beginPath();x.arc(r()*w,r()*h,s,0,7);x.fill()}
+  x.globalAlpha=1;return{d:x.getImageData(0,0,w,h).data,w,h};
+}
+function makeGalaxy(w,h){
+  const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');const r=rnd(11);
+  x.fillStyle='#020208';x.fillRect(0,0,w,h);
+  for(let i=0;i<500;i++){x.fillStyle='rgba(255,255,255,'+(r()*.6)+')';x.fillRect(r()*w,r()*h,1,1)}
+  const cx=w/2,cy=h/2,R=Math.min(w,h)*.14;
+  for(let i=0;i<2600;i++){const arm=i%2,t=r()*3.2,a=t*1.7+arm*Math.PI+(r()-.5)*.5,rr=R*(.15+t*.3)*(1+(r()-.5)*.25);
+    const px=cx+Math.cos(a)*rr,py=cy+Math.sin(a)*rr*.62;x.fillStyle=r()<.5?'rgba(150,190,255,.55)':'rgba(255,210,170,.45)';x.fillRect(px,py,1.6,1.6)}
+  const g=x.createRadialGradient(cx,cy,0,cx,cy,R*.45);g.addColorStop(0,'rgba(255,236,210,1)');g.addColorStop(1,'rgba(255,200,150,0)');x.fillStyle=g;x.fillRect(0,0,w,h);
+  return{d:x.getImageData(0,0,w,h).data,w,h,cx,cy};
+}
+
+/* ---------- hero: lensing black hole ---------- */
+const hero=$('hero'),hx=hero.getContext('2d');
+const sky=makeSky(900,500);
+const low=document.createElement('canvas'),lx=low.getContext('2d');
+let hp={x:.62,y:.5},hmass=1,disk=true,drift=0,hv=true,lw=0,lh=0,img=null,hW=0,hH=0;
+function sizeHero(){const d=Math.min(devicePixelRatio||1,2);hW=hero.clientWidth;hH=hero.clientHeight;hero.width=hW*d;hero.height=hH*d;hx.setTransform(d,0,0,d,0,0);
+  lw=Math.max(160,Math.min(440,Math.round(hW/2.4)));lh=Math.round(lw*hH/hW);low.width=lw;low.height=lh;img=lx.createImageData(lw,lh)}
+function drawHero(){
+  if(!img)return;
+  const k=lw/hW,cx=hp.x*lw,cy=hp.y*lh,sh=Math.min(lw,lh)*.085*hmass,te2=(sh*1.25)**2,o=img.data,sd=sky.d,sw=sky.w,sH=sky.h;
+  let p=0;
+  for(let y=0;y<lh;y++)for(let x=0;x<lw;x++,p+=4){
+    const dx=x-cx,dy=y-cy,r2=dx*dx+dy*dy;
+    if(r2<sh*sh){o[p]=o[p+1]=o[p+2]=0;o[p+3]=255;continue}
+    const f=1-te2/r2;let sx=Math.floor(cx+dx*f+drift)%sw,sy=Math.floor(cy+dy*f)%sH;if(sx<0)sx+=sw;if(sy<0)sy+=sH;
+    const q=(sy*sw+sx)*4,r=Math.sqrt(r2),ring=Math.exp(-(((r-sh)/(sh*.07))**2))*1.4+1;
+    o[p]=Math.min(255,sd[q]*ring+ (ring-1)*120);o[p+1]=Math.min(255,sd[q+1]*ring+(ring-1)*80);o[p+2]=Math.min(255,sd[q+2]*ring+(ring-1)*50);o[p+3]=255;
+  }
+  lx.putImageData(img,0,0);
+  hx.imageSmoothingEnabled=true;hx.drawImage(low,0,0,hW,hH);
+  if(disk){
+    const X=hp.x*hW,Y=hp.y*hH,S=sh/k,ri=S*1.35,ro=S*3.4,t=.17;
+    const grad=hx.createLinearGradient(X-ro,0,X+ro,0);grad.addColorStop(0,'#fff6e8');grad.addColorStop(.35,'#ffb070');grad.addColorStop(.7,'#e0562e');grad.addColorStop(1,'#6e1d12');
+    const ring=(a,b,ry,clip)=>{hx.save();if(clip){hx.beginPath();hx.rect(X-ro*2,clip>0?Y:Y-ro*2,ro*4,ro*2);hx.clip()}
+      hx.beginPath();hx.ellipse(X,Y,b,b*ry,0,0,7);hx.ellipse(X,Y,a,a*ry,0,7,0,true);hx.fillStyle=grad;hx.fill('evenodd');
+      {hx.setLineDash([S*.5,S*.35]);hx.lineDashOffset=-drift*S*.08;hx.strokeStyle='rgba(255,240,220,.35)';hx.lineWidth=S*.06;hx.beginPath();hx.ellipse(X,Y,(a+b)/2,(a+b)/2*ry,0,0,7);hx.stroke();hx.setLineDash([])}
+      hx.restore()};
+    hx.globalAlpha=.95;ring(ri,ro,t,0);
+    hx.globalAlpha=1;hx.fillStyle='#000';hx.beginPath();hx.arc(X,Y,S*.98,0,7);hx.fill();
+    hx.save();hx.beginPath();hx.rect(X-ro,Y-ro,ro*2,ro);hx.clip();hx.globalAlpha=.9;hx.beginPath();hx.arc(X,Y,S*1.55,0,7);hx.arc(X,Y,S*1.03,0,7,true);hx.fillStyle=grad;hx.fill('evenodd');hx.restore();
+    hx.save();hx.beginPath();hx.rect(X-ro,Y,ro*2,ro);hx.clip();hx.globalAlpha=.75;hx.beginPath();hx.arc(X,Y,S*1.14,0,7);hx.arc(X,Y,S*1.03,0,7,true);hx.fillStyle=grad;hx.fill('evenodd');hx.restore();
+    hx.globalAlpha=1;ring(ri,ro,t,1);
+  }
+}
+function heroLoop(){if(hv&&!reduce){drift+=.25;drawHero()}requestAnimationFrame(heroLoop)}
+const heroIO=new IntersectionObserver(e=>{hv=e[0].isIntersecting});heroIO.observe(hero);
+const heroRO=new ResizeObserver(()=>{sizeHero();drawHero()});heroRO.observe(hero);
+let drag=false;
+function heroMove(e){const b=hero.getBoundingClientRect();hp.x=Math.min(.95,Math.max(.05,(e.clientX-b.left)/b.width));hp.y=Math.min(.92,Math.max(.08,(e.clientY-b.top)/b.height));drawHero()}
+hero.addEventListener('pointerdown',e=>{drag=true;hero.setPointerCapture(e.pointerId);heroMove(e)});
+hero.addEventListener('pointermove',e=>{if(drag)heroMove(e)});
+hero.addEventListener('pointerup',()=>drag=false);
+$('hm').addEventListener('input',e=>{hmass=+e.target.value;$('hmv').textContent=fmt(hmass)+'×';drawHero()});
+$('hd').addEventListener('click',e=>{disk=!disk;e.target.setAttribute('aria-pressed',disk);drawHero()});
+requestAnimationFrame(heroLoop);
+
+/* ---------- Schwarzschild calculator ---------- */
+const objs=[['Tú','70','Una persona, apretada hasta ser mucho más pequeña que un protón.'],['El Everest','8.1e14','La montaña más alta, del tamaño de un átomo... grande.'],['La Luna','7.35e22','La Luna, del tamaño de un grano de arena fino.'],['La Tierra','5.97e24','La Tierra entera, apretada hasta el tamaño de una canica.'],['El Sol','1.989e30','El Sol, comprimido en una ciudad pequeña.'],['Sagitario A*','8.5e36','El agujero negro del centro de la Vía Láctea: cabría dentro de la órbita de Mercurio.']];
+$('presets').innerHTML=objs.map((o,i)=>`<button data-i="${i}" aria-pressed="${i==3}">${o[0]}</button>`).join('');
+function fmtLen(m){
+  if(m<1e-9)return m.toExponential(2).replace('.',',').replace('e',' × 10^')+' m';
+  if(m<1e-3)return fmt(m*1e6,3)+' µm';
+  if(m<1)return fmt(m*1000,2)+' mm';
+  if(m<1000)return fmt(m,2)+' m';
+  return fmt(m/1000,m<1e5?2:0)+' km';
+}
+function calc(note){const M=+$('mass').value;if(!(M>0)){$('rs').textContent='—';return}const r=2*G*M/C/C;$('rs').textContent=fmtLen(r);$('rsn').textContent=note||'Ese sería su radio de Schwarzschild.'}
+$('presets').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const o=objs[b.dataset.i];$('mass').value=o[1];document.querySelectorAll('#presets button').forEach(x=>x.setAttribute('aria-pressed',x==b));calc(o[2])});
+$('mass').addEventListener('input',()=>{document.querySelectorAll('#presets button').forEach(x=>x.setAttribute('aria-pressed',false));calc()});
+calc(objs[3][2]);
+
+/* ---------- horizon ---------- */
+const hz=$('hz'),PX=38,CX=40,CY=150;
+const zones=[[3,'Última órbita estable','#2a1a14','#7a4a30'],[1.5,'Esfera de fotones','#3a1a10','#c0552e'],[1,'Horizonte de sucesos','#000','#ff6a3d']];
+hz.innerHTML=`<rect width="560" height="300" fill="#05050a"/>`+zones.map(z=>`<circle cx="${CX}" cy="${CY}" r="${z[0]*PX}" fill="${z[2]}" stroke="${z[3]}" stroke-width="2" ${z[0]==1.5?'stroke-dasharray="6 5" fill-opacity=".5"':''}/>`).join('')+
+`<circle cx="${CX}" cy="${CY}" r="3" fill="#fff"/><text x="${CX+6}" y="${CY+18}" fill="#aaa4a0" font-size="12">singularidad</text>`+
+zones.map((z,i)=>`<line x1="${CX+z[0]*PX*.7}" y1="${CY-z[0]*PX*.72}" x2="${CX+z[0]*PX*.7+40}" y2="${40+i*24}" stroke="#555"/><text x="${CX+z[0]*PX*.7+44}" y="${44+i*24}" fill="${z[3]}" font-size="13">${z[1]} (${fmt(z[0])} radios)</text>`).join('')+
+`<g id="ast"><circle r="9" stroke="#fff" stroke-width="2"/><line x1="0" y1="9" x2="0" y2="26" stroke="#fff" stroke-width="2"/><text y="-16" text-anchor="middle" fill="#f1ece6" font-size="12">astronauta</text></g>`+
+`<line x1="${CX}" y1="${CY+60}" x2="${CX+12*PX}" y2="${CY+60}" stroke="#333"/>`+[1,3,6,9,12].map(n=>`<text x="${CX+n*PX}" y="${CY+78}" fill="#777" font-size="12" text-anchor="middle">${n}</text>`).join('');
+function horizon(){
+  const r=+$('d').value,f=Math.sqrt(1-1/r),dil=1/f;
+  $('dv').textContent=fmt(r)+' radios';
+  $('dil').textContent=(dil>100?'más de 100':fmt(dil,dil<10?2:0))+' h';
+  $('esc').textContent=fmt(Math.sqrt(1/r)*100,0)+' %';
+  const z=1-f;const col=`rgb(255,${Math.round(255*f)},${Math.round(255*f*f)})`;
+  const a=document.getElementById('ast');a.setAttribute('transform',`translate(${CX+r*PX},${CY})`);a.querySelector('circle').setAttribute('fill',col);a.style.opacity=Math.max(.15,f*1.4);
+  $('zone').textContent=r<1.5?'Dentro de la esfera de fotones: ni siquiera la luz puede orbitar aquí. Solo un cohete muy potente te salvaría, y cada vez cuesta más.':r<3?'Entre la última órbita estable y la esfera de fotones: aquí ninguna órbita dura; o huyes con el cohete o caes.':'Aquí aún se puede orbitar. El gas del disco de acreción gira en esta zona antes de caer.';
+}
+$('d').addEventListener('input',horizon);horizon();
+
+/* ---------- formation ---------- */
+function starInfo(m){
+  const life=1e10*m**-2.5;
+  if(m<8)return{k:0,f:'Enana blanca',d:'Se hincha como gigante roja, expulsa sus capas en una nebulosa planetaria y deja un núcleo del tamaño de la Tierra. Así acabará nuestro Sol.',life};
+  if(m<20)return{k:1,f:'Estrella de neutrones',d:'Explota como supernova. Su núcleo colapsa en una bola de unos 20 km tan densa que una cucharadita pesaría millones de toneladas.',life};
+  return{k:2,f:'Agujero negro',d:'Explota como supernova (o colapsa casi en silencio) y su núcleo es tan masivo que nada puede detener la caída. Nace un agujero negro de varias masas solares.',life};
+}
+const paths=[[['Nube de gas','Una nebulosa se contrae'],['Estrella','Fusiona hidrógeno durante miles de millones de años'],['Gigante roja','Se hincha al quedarse sin hidrógeno'],['Enana blanca','Un rescoldo que se enfría']],
+[['Nube de gas','Una nebulosa se contrae'],['Estrella masiva','Arde rápido y caliente'],['Supergigante','Fusiona elementos hasta el hierro'],['Estrella de neutrones','Tras la supernova']],
+[['Nube de gas','Una nebulosa se contrae'],['Estrella muy masiva','Vive solo unos millones de años'],['Supergigante','Su núcleo de hierro colapsa'],['Agujero negro','La gravedad gana del todo']]];
+function form(){
+  const m=+$('sm').value,s=starInfo(m);
+  $('smv').textContent=fmt(m,1)+(m==1?' sol':' soles');
+  $('fate').textContent=s.f;
+  const L=s.life>=1e9?fmt(s.life/1e9,1)+' mil millones de años':fmt(s.life/1e6,0)+' millones de años';
+  $('fated').textContent=s.d+' Vida aproximada en la fase principal: '+L+'.';
+  $('steps').innerHTML=paths[s.k].map((p,i)=>`<div class="step ${i==3?'on':''}"><b>${p[0]}</b><span>${p[1]}</span></div>`).join('');
+  const R=Math.min(105,14+Math.sqrt(m)*13),h=Math.min(1,Math.log10(m*2)/2.1),col=`hsl(${15+h*200},${90-h*30}%,${60+h*15}%)`;
+  $('star').innerHTML=`<defs><radialGradient id="sg"><stop offset="0" stop-color="#fff"/><stop offset=".55" stop-color="${col}"/><stop offset="1" stop-color="${col}" stop-opacity="0"/></radialGradient></defs><circle cx="150" cy="115" r="${R*1.5}" fill="url(#sg)"/><text x="150" y="228" text-anchor="middle" fill="#aaa4a0" font-size="13">El Sol a esta escala</text><circle cx="${150}" cy="${115}" r="${14+13}" fill="none" stroke="#fff" stroke-dasharray="3 4" opacity=".5"/>`;
+}
+$('sm').addEventListener('input',form);form();
+
+/* ---------- spaghettification ---------- */
+const holes=[['Estelar',10,'Como Cygnus X-1'],['Sagitario A*',4.3e6,'Centro de la Vía Láctea'],['M87*',6.5e9,'Primera foto de la historia']];
+let hi=0;
+$('bh').innerHTML=holes.map((h,i)=>`<button data-i="${i}" aria-pressed="${i==0}">${h[0]}</button>`).join('');
+$('bh').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;hi=+b.dataset.i;document.querySelectorAll('#bh button').forEach(x=>x.setAttribute('aria-pressed',x==b));spag()});
+function spag(){
+  const M=holes[hi][1]*MSUN,GM=G*M,rs=2*GM/C/C,n=+$('sd').value,r=n*rs,da=2*GM*2/r**3/9.81;
+  $('sdv').textContent=fmt(n,1)+' radios ('+fmtLen(r)+')';
+  $('tid').textContent=da>=1e4?da.toExponential(1).replace('.',',').replace('e+',' × 10^')+' g':fmt(da,da<1?4:1)+' g';
+  const v=da<.1?'Ni lo notas':da<3?'Notas un tirón suave':da<10?'Muy incómodo':da<100?'Peligroso':'Espaguetización total';
+  $('sv').textContent=n<=1.0001?v+' (y ya cruzaste el horizonte)':v;
+  const r10=Math.cbrt(2*GM*2/(10*9.81));
+  $('sn').textContent=r10>rs?`Con ${holes[hi][0].toLowerCase()==='estelar'?'un agujero negro estelar':holes[hi][0]} el estiramiento empieza a ser peligroso a ${fmtLen(r10)} del centro, mucho antes del horizonte (${fmtLen(rs)}). Te espaguetizarías a la vista de todos.`:`Con ${holes[hi][0]} cruzarías el horizonte (${fmtLen(rs)} de radio) sin notar nada raro. La espaguetización llegaría después, ya dentro, donde nadie podría verla.`;
+  const s=1+Math.min(3.2,Math.max(0,Math.log10(Math.max(da,1))/2)),w=1/Math.sqrt(s);
+  $('body').innerHTML=`<rect width="300" height="360" fill="#05050a"/><circle cx="150" cy="${360+40}" r="70" fill="#000" stroke="#ff6a3d" stroke-width="3"/>
+  <g transform="translate(150 300) scale(${w} ${s}) translate(0 -80)" fill="#f1ece6"><circle cx="0" cy="-58" r="12"/><rect x="-12" y="-44" width="24" height="44" rx="8"/><rect x="-24" y="-42" width="8" height="38" rx="4"/><rect x="16" y="-42" width="8" height="38" rx="4"/><rect x="-11" y="-2" width="9" height="46" rx="4"/><rect x="2" y="-2" width="9" height="46" rx="4"/></g>
+  <text x="150" y="24" text-anchor="middle" fill="#aaa4a0" font-size="13">cabeza</text><text x="150" y="350" text-anchor="middle" fill="#ff6a3d" font-size="13">pies, hacia el agujero negro</text>`;
+}
+$('sd').addEventListener('input',spag);spag();
+
+/* ---------- lensing ---------- */
+const lc=$('lens'),lcx=lc.getContext('2d');
+const LW=320,LH=240,gal=makeGalaxy(LW,LH);
+const lb=document.createElement('canvas');lb.width=LW;lb.height=LH;const lbx=lb.getContext('2d'),limg=lbx.createImageData(LW,LH);
+let L={x:.3,y:.35},lm=1;
+function drawLens(){
+  const W=lc.clientWidth,H=lc.clientHeight,d=Math.min(devicePixelRatio||1,2);if(!W)return;
+  if(lc.width!==Math.round(W*d)){lc.width=W*d;lc.height=H*d}
+  const ex=L.x*LW,ey=L.y*LH,te2=(34*lm)**2,o=limg.data,s=gal.d;let p=0;
+  for(let y=0;y<LH;y++)for(let x=0;x<LW;x++,p+=4){
+    const dx=x-ex,dy=y-ey,r2=dx*dx+dy*dy+.5,f=1-te2/r2,sx=Math.round(ex+dx*f),sy=Math.round(ey+dy*f);
+    if(sx<0||sy<0||sx>=LW||sy>=LH){o[p]=2;o[p+1]=2;o[p+2]=8;o[p+3]=255;continue}
+    const q=(sy*LW+sx)*4;o[p]=s[q];o[p+1]=s[q+1];o[p+2]=s[q+2];o[p+3]=255;
+  }
+  lbx.putImageData(limg,0,0);
+  lcx.setTransform(lc.width/LW,0,0,lc.height/LH,0,0);lcx.imageSmoothingEnabled=true;lcx.drawImage(lb,0,0);
+  lcx.setTransform(lc.width/W,0,0,lc.height/H,0,0);
+  const X=L.x*W,Y=L.y*H,R=34*lm*W/LW;
+  lcx.setLineDash([5,5]);lcx.strokeStyle='rgba(143,184,255,.8)';lcx.lineWidth=1.5;lcx.beginPath();lcx.arc(X,Y,R,0,7);lcx.stroke();lcx.setLineDash([]);
+  lcx.fillStyle='#8fb8ff';lcx.beginPath();lcx.arc(X,Y,4,0,7);lcx.fill();
+  lcx.font='13px Inter,sans-serif';lcx.fillText('lente',X+8,Y-8);
+  const dist=Math.hypot(ex-gal.cx,ey-gal.cy)/(34*lm);
+  $('lst').textContent=dist<.15?'Alineación casi perfecta: ¡anillo de Einstein!':dist<1.2?'Casi alineadas: la galaxia se estira en arcos y aparece dos veces.':'Lejos de la línea de visión: la galaxia apenas se deforma.';
+}
+const lensRO=new ResizeObserver(drawLens);lensRO.observe(lc);
+let ld=false;
+function lensMove(e){const b=lc.getBoundingClientRect();L.x=Math.min(1,Math.max(0,(e.clientX-b.left)/b.width));L.y=Math.min(1,Math.max(0,(e.clientY-b.top)/b.height));drawLens()}
+lc.addEventListener('pointerdown',e=>{ld=true;lc.setPointerCapture(e.pointerId);lensMove(e)});
+lc.addEventListener('pointermove',e=>{if(ld)lensMove(e)});
+lc.addEventListener('pointerup',()=>ld=false);
+$('lm').addEventListener('input',e=>{lm=+e.target.value;$('lmv').textContent=lm<.8?'pequeña':lm<1.25?'media':'grande';drawLens()});
+
+/* ---------- quiz ---------- */
+const quiz=[
+['¿Qué pasaría con la órbita de la Tierra si el Sol se convirtiera en un agujero negro de la misma masa?',['La Tierra sería tragada','Seguiría igual','Saldría disparada'],1,'Desde lejos, la gravedad solo depende de la masa. Haría mucho frío, pero la órbita no cambiaría.'],
+['¿Qué es el horizonte de sucesos?',['Una superficie sólida','La frontera de la que ni la luz escapa','El disco de gas brillante'],1,'Es una frontera invisible, no una superficie. Al cruzarla ya no hay camino de vuelta.'],
+['¿Qué estrella puede terminar como agujero negro?',['Una como el Sol','Una de unas 25 masas solares','Cualquier enana roja'],1,'Hacen falta estrellas muy masivas, de unas 20 masas solares o más (aprox.).'],
+['¿Dónde sería más suave cruzar el horizonte?',['En un agujero negro estelar','En uno supermasivo','Es igual en todos'],1,'En los supermasivos la diferencia de gravedad entre cabeza y pies en el horizonte es pequeñísima.'],
+['¿Qué es un anillo de Einstein?',['Un planeta con anillos','La luz de una galaxia lejana curvada en forma de anillo','Un tipo de agujero negro'],1,'Ocurre cuando la galaxia, la lente y nosotros estamos perfectamente alineados.']];
+let ans={};
+$('qs').innerHTML=quiz.map((q,i)=>`<div class="q" data-q="${i}"><p>${i+1}. ${q[0]}</p><div class="row">${q[1].map((a,j)=>`<button data-a="${j}">${a}</button>`).join('')}</div><div class="fb" aria-live="polite"></div></div>`).join('');
+$('qs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const box=b.closest('.q'),i=+box.dataset.q,j=+b.dataset.a,q=quiz[i];
+  box.querySelectorAll('button').forEach(x=>x.className='');const ok=j===q[2];b.className=ok?'ok':'no';if(!ok)box.querySelector(`[data-a="${q[2]}"]`).className='ok';
+  box.querySelector('.fb').textContent=(ok?'¡Correcto! ':'Casi. ')+q[3];ans[i]=ok;
+  const n=Object.keys(ans).length,c=Object.values(ans).filter(Boolean).length;$('score').textContent=`Llevas ${c} de ${n} correctas${n==5?(c==5?'. ¡Perfecto, ya sabes de agujeros negros!':'. Puedes volver a intentarlo tocando otra respuesta.'):'.'}`});
+}
+</script>
+</body>
+</html>
